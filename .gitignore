@@ -22,3 +22,7 @@ dist/
 # Máy cá nhân
 .DS_Store
 Thumbs.db
+
+# Ảnh tải lên (đóng vai S3 trên máy)
+backend/media/
+backend/staticfiles/
