@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
+import { leave, lockPage } from "./dialog.js";
 import { Sheet } from "./sheet.js";
+import { Icon } from "./ui.jsx";
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const MAX_CAPTION = 200;
@@ -19,22 +21,17 @@ export default function Upload({ page, onClose, onDone, onExpired }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const root = document.documentElement;
-    const behind = page.current;
-    // Khóa cuộn làm thanh cuộn biến mất; bù đúng bề rộng đó để trang phía sau không nhảy
-    root.style.setProperty("--scrollbar", `${innerWidth - root.clientWidth}px`);
-    root.classList.add("locked");
+    const narrow = matchMedia("(max-width: 720px)").matches;
+    const unlock = narrow ? lockPage("sheet-open") : lockPage();
     if (!dialog.current.open) dialog.current.showModal();
-    if (matchMedia("(max-width: 720px)").matches) {
-      root.classList.add("sheet-open");
-      sheet.current = new Sheet({ panel: panel.current, scrim: scrim.current, page: behind });
-      sheet.current.spring(0);
+    if (narrow) {
+      sheet.current = new Sheet({ panel: panel.current, scrim: scrim.current, page: page.current });
+      sheet.current.open();
     }
     return () => {
       sheet.current?.destroy();
       sheet.current = null;
-      root.classList.remove("locked", "sheet-open");
-      root.style.removeProperty("--scrollbar");
+      unlock();
     };
   }, [page]);
 
@@ -42,10 +39,10 @@ export default function Upload({ page, onClose, onDone, onExpired }) {
     if (photo) URL.revokeObjectURL(photo.url);
   }, [photo]);
 
-  function close() {
+  async function close() {
     request.current?.abort();
-    if (sheet.current) sheet.current.spring(sheet.current.height, { done: onClose });
-    else onClose();
+    await (sheet.current ? sheet.current.close() : leave(panel.current, scrim.current));
+    onClose();
   }
 
   function choose(file) {
@@ -79,7 +76,7 @@ export default function Upload({ page, onClose, onDone, onExpired }) {
   }
 
   return (
-    <dialog ref={dialog} className="upload" aria-labelledby="upload-title" onCancel={(e) => {
+    <dialog ref={dialog} className="modal upload" aria-labelledby="upload-title" onCancel={(e) => {
       if (e.target !== dialog.current) return; // hộp chọn file bị hủy cũng bắn ra sự kiện này
       e.preventDefault();
       close();
@@ -111,7 +108,8 @@ export default function Upload({ page, onClose, onDone, onExpired }) {
         >
           {photo ? (
             <>
-              <img src={photo.url} alt="Ảnh sắp đăng" onError={() => {
+              <img className="backdrop" src={photo.url} alt="" />
+              <img className="preview" src={photo.url} alt="Ảnh sắp đăng" onError={() => {
                 setPhoto(null);
                 setError("Không đọc được ảnh này. Bạn chọn ảnh khác nhé.");
               }} />
@@ -119,9 +117,7 @@ export default function Upload({ page, onClose, onDone, onExpired }) {
             </>
           ) : (
             <div className={`pick${over ? " over" : ""}`}>
-              <svg aria-hidden="true" width="46" height="46" viewBox="0 0 44 44" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="5" y="8" width="34" height="28" rx="6" /><circle cx="15" cy="18" r="3.4" /><path d="m6 32 10-9 7 6 7-8 8 9" />
-              </svg>
+              <Icon name="photo" size={56} />
               <button type="button" className="cta press" onClick={() => input.current.click()}>Chọn ảnh từ máy</button>
               <p><span className="wide-only">Hoặc kéo ảnh thả vào đây. </span>JPG hoặc PNG, tối đa 15 MB.</p>
             </div>

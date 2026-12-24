@@ -1,18 +1,39 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
+import { calm, Spring } from "./spring.js";
 import { Field, Logo } from "./ui.jsx";
 
 function Door({ title, tiles, children }) {
   useEffect(() => {
     document.title = `${title} · aglow`;
   }, [title]);
+
+  // Ảnh nghiêng nhẹ theo con trỏ, tấm gần dịch nhiều hơn tấm xa
+  const stage = useRef(null);
+  useEffect(() => {
+    const element = stage.current;
+    const x = new Spring(0, (v) => element.style.setProperty("--x", `${v}px`), 0.1);
+    const y = new Spring(0, (v) => element.style.setProperty("--y", `${v}px`), 0.1);
+    const follow = (e) => {
+      if (e.pointerType !== "mouse" || calm()) return;
+      x.to((0.5 - e.clientX / innerWidth) * 28, { response: 0.8 });
+      y.to((0.5 - e.clientY / innerHeight) * 28, { response: 0.8 });
+    };
+    addEventListener("pointermove", follow);
+    return () => {
+      removeEventListener("pointermove", follow);
+      x.stop();
+      y.stop();
+    };
+  }, []);
+
   return (
     <div className="door">
-      <div className="tiles" aria-hidden="true">
-        {tiles.map((name) => <img key={name} className={`tile ${name}`} src={`/mau/${name}.svg`} alt="" />)}
+      <div className="tiles" aria-hidden="true" ref={stage}>
+        {tiles.map((name) => <img key={name} className={`tile ${name}`} src={`/mau/${name}.jpg`} alt="" />)}
       </div>
       <main className="door-card">
-        <Logo size={34} />
+        <Logo size={30} />
         {children}
       </main>
     </div>
@@ -77,7 +98,7 @@ export function Login({ onEnter, go, notice }) {
   });
   const alert = message || notice;
   return (
-    <Door title="Đăng nhập" tiles={["den-long", "bien-sang", "ca-phe"]}>
+    <Door title="Đăng nhập" tiles={["hoang-hon", "thuyen", "hoa"]}>
       <div className="intro">
         <h1>Đăng nhập</h1>
         <p>Ảnh ở đây chỉ nhóm mình xem được.</p>
@@ -105,7 +126,7 @@ export function Register({ onEnter, go }) {
     (values) => (values.password === values.again ? null : { again: "Hai mật khẩu chưa giống nhau." }),
   );
   return (
-    <Door title="Tạo tài khoản" tiles={["khu-tap-the", "ruong-lua"]}>
+    <Door title="Tạo tài khoản" tiles={["den-long", "ruong", "hang-hoa"]}>
       <h1>Tạo tài khoản</h1>
       <form ref={form} onSubmit={onSubmit}>
         {message && <p role="alert" className="alert">{message}</p>}
