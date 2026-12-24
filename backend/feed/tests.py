@@ -5,6 +5,7 @@ from unittest import mock
 
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import CommandError, call_command
 from django.test import Client, TestCase, override_settings
 from PIL import Image
 
@@ -203,3 +204,16 @@ class PostTests(Base):
             query = page["next"]
         self.assertEqual(len(set(seen)), 23)
         self.assertEqual(len(seen), 23)
+
+
+class SampleTests(Base):
+    def test_them_va_go_anh_mau(self):
+        out = io.StringIO()
+        call_command("anh_mau", stdout=out)
+        self.assertEqual((User.objects.count(), Post.objects.count()), (6, 8))
+        with self.assertRaises(CommandError):
+            call_command("anh_mau", stdout=out)
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command("anh_mau", "--xoa", stdout=out)
+        self.assertEqual(sorted(User.objects.values_list("username", flat=True)), ["dat", "linh"])
+        self.assertEqual((Post.objects.count(), self.files()), (0, []))
