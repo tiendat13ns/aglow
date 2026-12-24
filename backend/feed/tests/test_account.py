@@ -55,6 +55,16 @@ class AuthTests(Base):
         codes = [self.client.post("/api/auth/login", {"username": "dat", "password": "x"}).status_code for _ in range(11)]
         self.assertEqual(codes, [400] * 10 + [429])
 
+    def test_gia_dia_chi_khong_ne_duoc_gioi_han(self):
+        # CloudFront và Nginx luôn thêm 2 địa chỉ thật vào cuối, phần trước đó là do người gọi tự ghi
+        def status(fake, real="203.0.113.7"):
+            chain = f"{fake}, {real}, 130.176.0.1"
+            body = {"username": "dat", "password": "x"}
+            return self.client.post("/api/auth/login", body, HTTP_X_FORWARDED_FOR=chain).status_code
+
+        self.assertEqual([status(f"10.0.0.{i}") for i in range(11)], [400] * 10 + [429])
+        self.assertEqual(status("10.0.0.1", real="203.0.113.8"), 400)  # người khác không bị vạ lây
+
     def test_csrf(self):
         client = Client(enforce_csrf_checks=True)
         body = {"username": "dat", "password": PASSWORD}

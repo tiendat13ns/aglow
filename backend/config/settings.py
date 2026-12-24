@@ -133,6 +133,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["feed.api.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "NUM_PROXIES": 2,  # CloudFront và Nginx; thiếu dòng này thì giả header X-Forwarded-For là né được giới hạn
     "DEFAULT_THROTTLE_RATES": {"auth": "10/min", "upload": "30/hour", "comment": "20/min"},
 }
 
