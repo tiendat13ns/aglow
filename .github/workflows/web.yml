@@ -1,0 +1,31 @@
+name: Build web
+
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", ".github/workflows/web.yml"]
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::517811334217:role/aglow-github-role
+          aws-region: ap-southeast-1
+      - run: aws s3 sync dist s3://aglow-web-tiendat13ns --delete
