@@ -1,0 +1,41 @@
+/* ---------- Xem ảnh toàn màn hình ---------- */
+dialog { color: inherit; }
+.viewer { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; padding: 0; border: 0; background: none; overflow: hidden; color: #fff; }
+.viewer::backdrop { background: none; }
+.viewer :focus-visible { outline-color: #fff; }
+.veil { position: absolute; inset: 0; overflow: hidden; background: #14061f; }
+.veil img { position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(70px) saturate(1.5) brightness(.5); opacity: .8; }
+.stage { position: absolute; inset: 0; touch-action: pinch-zoom; }
+.stage img { position: absolute; max-width: none; object-fit: cover; cursor: grab; user-select: none; will-change: transform; }
+.stage:active img { cursor: grabbing; }
+.chrome { position: absolute; inset: 0; pointer-events: none; }
+.chrome :is(button) { pointer-events: auto; }
+.round {
+  position: absolute; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background: rgb(255 255 255 / .16); backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18);
+}
+.round:disabled { opacity: .3; }
+.round:hover:enabled { background: rgb(255 255 255 / .28); }
+.shut { right: 24px; top: 24px; }
+.before { left: 24px; top: calc(50% - 66px); }
+.after { right: 24px; top: calc(50% - 66px); }
+.about {
+  position: absolute; left: 50%; bottom: 0; translate: -50%; width: min(760px, 100%); min-height: 130px; padding: 14px 20px;
+  display: grid; grid-template-columns: auto 1fr auto; align-content: center; align-items: center; gap: 8px 13px;
+}
+.about-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.about-text strong { overflow: hidden; text-overflow: ellipsis; font-size: 17px; }
+.about-text time { color: rgb(255 255 255 / .8); font-size: 14px; }
+.about-actions { display: flex; gap: 6px; }
+.about-actions > * { pointer-events: auto; }
+.about .like, .about .dots { background: rgb(255 255 255 / .18); color: #fff; }
+.about .like { padding: 0 15px 0 12px; }
+.about .like.on svg { fill: #ff7ae6; stroke: #ff7ae6; }
+.about .dots { margin: 0; }
+.about .menu-list { top: auto; bottom: calc(100% + 8px); color: var(--text); transform-origin: calc(100% - 20px) calc(100% + 8px); }
+.about-caption { grid-column: 1 / -1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+.about-caption span { margin-right: 10px; color: rgb(255 255 255 / .85); }
+.about-caption svg { margin-right: 4px; vertical-align: -2px; }
+.burst { position: absolute; left: 50%; top: 50%; margin: -55px 0 0 -55px; pointer-events: none; animation: burst .9s var(--settle) forwards; }
+.burst svg { display: block; fill: #fff; stroke: #fff; filter: drop-shadow(0 8px 24px rgb(160 0 160 / .6)); }
+@keyframes burst { 0% { opacity: 0; transform: scale(.3) rotate(-12deg); } 25% { opacity: 1; transform: scale(1.12) rotate(4deg); } 45% { transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-40px) scale(.9); } }

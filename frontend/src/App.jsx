@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { api } from "./api.js";
-import { Login, Register } from "./Door.jsx";
-import Feed from "./Feed.jsx";
+import { api } from "./lib/api.js";
+import { go, usePath } from "./lib/router.jsx";
+import { Login, Register } from "./pages/Door.jsx";
+import Home from "./pages/Home.jsx";
 
 export default function App() {
   const [user, setUser] = useState(undefined); // undefined: chưa biết, null: chưa đăng nhập
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [path, setPath] = useState(location.pathname);
+  const path = usePath();
 
   const load = useCallback(() => {
     setError("");
@@ -15,29 +16,18 @@ export default function App() {
   }, []);
   useEffect(load, [load]);
 
-  useEffect(() => {
-    const onBack = () => setPath(location.pathname);
-    addEventListener("popstate", onBack);
-    return () => removeEventListener("popstate", onBack);
-  }, []);
-
-  const go = useCallback((to) => {
-    history.pushState(null, "", to);
-    setPath(to);
-    scrollTo(0, 0);
-  }, []);
-
   const enter = useCallback((next) => {
     setNotice("");
     setUser(next);
-    go("/");
-  }, [go]);
+    // Mở link ảnh hay trang cá nhân mà chưa đăng nhập: vào xong thì ở lại đúng trang đó
+    if (location.pathname === "/dang-ky") go("/");
+  }, []);
 
   const leave = useCallback((why = "") => {
     setNotice(why);
     setUser(null);
-    go("/");
-  }, [go]);
+    if (!why) go("/");
+  }, []);
 
   if (error) {
     return (
@@ -48,7 +38,7 @@ export default function App() {
     );
   }
   if (user === undefined) return null;
-  if (user) return <Feed user={user} onLeave={leave} />;
-  if (path === "/dang-ky") return <Register onEnter={enter} go={go} />;
-  return <Login onEnter={enter} go={go} notice={notice} />;
+  if (user) return <Home key={user.username} user={user} path={path} onUser={setUser} onLeave={leave} />;
+  if (path === "/dang-ky") return <Register onEnter={enter} />;
+  return <Login onEnter={enter} notice={notice} />;
 }

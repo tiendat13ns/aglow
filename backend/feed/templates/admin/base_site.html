@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+{% load static aglow_admin %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} · {% endif %}{{ title }} · aglow{% endblock %}
+
+{# Trang quản trị chỉ có nền sáng #}
+{% block dark-mode-vars %}{% endblock %}
+
+{# Đặt ở đây để đứng sau mọi CSS có sẵn của Django #}
+{% block responsive %}{{ block.super }}
+<link rel="stylesheet" href="{% static "feed/admin.css" %}">
+<link rel="icon" href="{% static "feed/logo.png" %}">
+<script src="{% static "feed/admin.js" %}" defer></script>
+{% endblock %}
+
+{# Menu bên trái đã cho biết đang ở đâu #}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block header %}
+<header class="ag-side">
+  <a class="ag-logo" href="{% url "admin:index" %}"><img src="{% static "feed/logo.png" %}" alt="">aglow</a>
+  {% if has_permission %}
+  <nav aria-label="Quản trị">
+    {% url "admin:index" as home %}
+    <a href="{{ home }}"{% if request.path == home %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 13h5V4.5h-5zM14.5 19.5h5V11h-5zM4.5 19.5h5V17h-5zM14.5 7h5V4.5h-5z"/></svg>Tổng quan
+    </a>
+    {% nav_links as links %}
+    {% for link in links %}
+    <a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ link.icon }}"/></svg>{{ link.name|capfirst }}
+    </a>
+    {% endfor %}
+  </nav>
+  <div class="ag-me">
+    <p>{{ user|face }}<strong>{{ user.username }}</strong></p>
+    <a href="/">Xem trang web</a>
+    <a href="{% url "admin:password_change" %}">Đổi mật khẩu</a>
+    <form method="post" action="{% url "admin:logout" %}">{% csrf_token %}<button>Đăng xuất</button></form>
+  </div>
+  {% endif %}
+</header>
+{% endblock %}

@@ -7,6 +7,7 @@ from django.conf import settings
 from PIL import Image, ImageOps
 
 FEED_SIZE = 1600
+AVATAR_SIZE = 320
 # MPO: JPEG kèm ảnh phụ, nhiều điện thoại chụp ra kiểu này. Pillow mở nó qua bộ đọc JPEG.
 FORMATS = {"JPEG": "jpg", "MPO": "jpg", "PNG": "png"}
 
@@ -17,6 +18,15 @@ class BadImage(Exception):
 
 def make_feed_image(file):
     """Trả về (đuôi ảnh gốc, dữ liệu JPEG đã thu nhỏ, rộng, cao)."""
+    return _shrink(file, lambda image: ImageOps.contain(image, (FEED_SIZE, FEED_SIZE)) if max(image.size) > FEED_SIZE else image)
+
+
+def make_avatar(file):
+    """Cắt vuông ở giữa, trả về dữ liệu JPEG."""
+    return _shrink(file, lambda image: ImageOps.fit(image, (AVATAR_SIZE, AVATAR_SIZE), Image.Resampling.LANCZOS))[1]
+
+
+def _shrink(file, resize):
     try:
         with warnings.catch_warnings():
             # Kích thước do mình tự chặn bên dưới, trước khi giải nén
@@ -28,8 +38,7 @@ def make_feed_image(file):
         # Chỉ giữ bảng màu của ảnh RGB; bảng màu của ảnh in (CMYK) sẽ sai sau khi đổi
         icc = image.info.get("icc_profile") if image.mode == "RGB" else None
         image = ImageOps.exif_transpose(image)
-        image.thumbnail((FEED_SIZE, FEED_SIZE), Image.Resampling.LANCZOS)
-        rgba = image.convert("RGBA")
+        rgba = resize(image.convert("RGBA"))
     except BadImage:
         raise
     except Exception as error:

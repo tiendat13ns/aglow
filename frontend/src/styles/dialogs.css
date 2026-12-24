@@ -1,0 +1,58 @@
+/* ---------- Hộp thoại ---------- */
+.modal { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 24px 16px; border: 0; background: none; overflow: auto; }
+.modal[open] { display: flex; }
+.modal::backdrop { background: none; }
+.scrim { position: fixed; inset: 0; background: rgb(45 12 85 / .46); animation: appear .25s; }
+.confirm {
+  position: relative; width: min(380px, 100%); margin: auto; padding: 28px; text-align: center;
+  border-radius: 38px; background: #fff; box-shadow: 0 40px 100px rgb(40 5 85 / .4); animation: arrive .32s var(--settle);
+}
+.confirm img { display: block; width: 104px; height: 104px; margin: 0 auto 20px; border-radius: 26px; object-fit: cover; box-shadow: 0 14px 34px rgb(60 15 110 / .28); }
+.confirm h2 { font-size: 25px; letter-spacing: -.025em; }
+.confirm p { margin-top: 8px; color: var(--muted); font-size: 16px; }
+.confirm .alert { color: #8c1d18; }
+.confirm-buttons { display: flex; gap: 10px; margin-top: 26px; }
+.confirm-buttons button { flex: 1; padding: 0 12px; }
+
+.panel {
+  position: relative; display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 460px; max-height: 100%; margin: auto; padding: 26px 28px 28px; overflow-y: auto;
+  border-radius: 42px; background: #fff; box-shadow: 0 40px 100px rgb(40 5 85 / .42); animation: arrive .36s var(--settle);
+}
+.with-photo .panel { display: grid; grid-template: "photo title" auto "photo side" minmax(0, 1fr) / minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px 30px; max-width: 1000px; padding: 16px 28px 16px 16px; overflow: visible; }
+.grip { grid-area: title; display: flex; align-items: center; justify-content: space-between; }
+.with-photo .grip { padding-top: 12px; }
+.shut-panel { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; border-radius: 50%; background: var(--soft); color: var(--accent); }
+.stack, .panel-side { display: flex; flex-direction: column; gap: 18px; }
+.panel-side { grid-area: side; min-height: 0; padding-bottom: 14px; }
+.panel-side > .wide-button { margin-top: auto; }
+.picker { grid-area: photo; position: relative; aspect-ratio: 1; max-height: calc(100dvh - 80px); overflow: hidden; border-radius: 28px; background: #f5eefe; }
+.picker img { position: absolute; }
+.backdrop { left: -10%; top: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(36px) saturate(1.5); opacity: .75; }
+.preview { inset: 0; width: 100%; height: 100%; object-fit: contain; animation: arrive .4s var(--settle); }
+.remove { position: absolute; right: 14px; bottom: 14px; min-height: 44px; padding: 0 18px; border-radius: 22px; background: rgb(255 255 255 / .88); backdrop-filter: blur(18px) saturate(180%); font-size: 15px; font-weight: 600; }
+.pick {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; height: 100%; padding: 28px; border-radius: inherit;
+  background: radial-gradient(80% 70% at 20% 0%, #e2c8ff 0%, rgb(226 200 255 / 0) 100%), radial-gradient(80% 70% at 100% 100%, #ffd9f3 0%, rgb(255 217 243 / 0) 100%), #f6effe;
+  color: var(--accent); text-align: center; transition: scale .3s var(--settle);
+}
+.pick.over { scale: .97; outline: 3px solid var(--accent); outline-offset: -3px; }
+.pick p { color: var(--muted); font-size: 15px; }
+.pick path { stroke-width: 1.5; }
+.gps { color: var(--muted); font-size: 15px; }
+.comment-list { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 18px; margin: 0 -8px 0 0; padding: 4px 8px 4px 0; list-style: none; }
+.comment-list li { display: flex; gap: 12px; }
+.comment-list li > div { min-width: 0; }
+.comment-list p { font-size: 16px; overflow-wrap: anywhere; }
+.comment-list a { font-weight: 600; }
+.comment-list small { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 14px; }
+.comment-list small button { min-height: 28px; padding: 0 4px; border-radius: 6px; font-weight: 600; }
+.comment-list small .bad { color: var(--error); }
+.comment-foot { display: flex; flex-direction: column; gap: 12px; }
+.comment-form { display: flex; align-items: center; padding: 4px; border-radius: 27px; background: var(--soft); }
+.comment-form:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.comment-form input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border: 0; background: none; outline: none; font-size: 16px; }
+.comment-form input::placeholder, .field input::placeholder, .search::placeholder { color: var(--muted); opacity: 1; }
+.comment-form button { height: 44px; padding: 0 18px; border-radius: 22px; background: var(--cta); color: #fff; font-size: 16px; font-weight: 600; }
+.comment-form button:disabled { background: none; color: var(--muted); opacity: 1; }
+@keyframes arrive { from { opacity: 0; transform: scale(.94); } }
+@keyframes appear { from { opacity: 0; } }

@@ -1,0 +1,5 @@
+{% extends "admin/change_form_object_tools.html" %}
+{% load admin_urls %}
+{% block object-tools-items %}
+<li><a class="historylink" href="{% url opts|admin_urlname:"history" original.pk|admin_urlquote as history_url %}{% add_preserved_filters history_url %}">Lịch sử sửa</a></li>
+{% endblock %}

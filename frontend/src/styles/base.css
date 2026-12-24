@@ -1,0 +1,75 @@
+:root {
+  --text: #1f1030;
+  --muted: #665779;
+  --accent: #7a22ee;
+  --line: #9385a8;
+  --error: #b3261e;
+  --soft: #f3eafd;
+  --cta: linear-gradient(120deg, #7a22ee, #b026ec);
+  --settle: cubic-bezier(.2, .9, .3, 1);
+  --lift: 0 1px 2px rgb(60 15 110 / .06), 0 12px 40px rgb(60 15 110 / .12);
+  font: 100%/1.45 -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, p { margin: 0; }
+body { min-height: 100dvh; }
+.locked { overflow: hidden; }
+.sheet-open { background: #1a0833; }
+input, textarea, button { font: inherit; color: inherit; }
+button { padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; opacity: .65; }
+a { color: var(--accent); }
+a:hover { color: #5b10c4; }
+:is(a, button, input, textarea):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+h1 { font-size: 34px; font-weight: 700; line-height: 1.12; letter-spacing: -.028em; text-wrap: balance; }
+p { text-wrap: pretty; }
+
+.press { transition: transform .32s var(--settle), background-color .2s; touch-action: manipulation; }
+.press:active:not(:disabled) { transform: scale(.95); transition-duration: .08s; }
+
+.cta, .soft {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 0 26px; border-radius: 26px;
+  font-size: 17px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap;
+}
+.cta { background: var(--cta); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 8px 22px rgb(122 34 238 / .28); }
+.small { min-height: 40px; padding: 0 18px; border-radius: 20px; font-size: 15px; }
+.cta.small { box-shadow: inset 0 1px 0 rgb(255 255 255 / .28); }
+.wide-button { width: 100%; }
+.quiet { color: var(--muted); font-size: 16px; }
+.cta.bad { background: var(--error); box-shadow: none; }
+.soft { background: var(--soft); color: var(--accent); }
+
+.logo { display: inline-flex; align-items: center; gap: .36em; color: var(--text); font-weight: 700; line-height: 1; letter-spacing: -.045em; }
+.logo img { width: 1.4em; height: 1.4em; }
+.logo span { padding-bottom: .08em; }
+.avatar { flex: none; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; font-weight: 700; line-height: 1; text-shadow: 0 1px 3px rgb(40 0 80 / .4); }
+
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field label { font-size: 15px; font-weight: 600; }
+.field-box { position: relative; }
+.field input, .field textarea {
+  display: block; width: 100%; border: 1px solid var(--line); border-radius: 15px; background: #fff; font-size: 17px;
+}
+.field :is(input, textarea):focus-visible { border-color: var(--accent); outline: 4px solid rgb(122 34 238 / .28); outline-offset: 0; }
+.field input { height: 52px; padding: 0 16px; }
+.field textarea { padding: 13px 16px; resize: none; }
+.field input:not(:last-child) { padding-right: 76px; }
+.field input[aria-invalid] { border-color: var(--error); }
+.show { position: absolute; right: 4px; top: 4px; height: 44px; min-width: 60px; border-radius: 12px; color: var(--accent); font-size: 15px; font-weight: 600; }
+.hint { color: var(--muted); font-size: 14px; }
+.place .field-box > input { padding: 0 48px 0 46px; }
+.place-pin { position: absolute; left: 14px; top: 15px; z-index: 1; color: var(--accent); pointer-events: none; }
+.clear { position: absolute; right: 4px; top: 4px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--muted); }
+.place ul {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 3; margin: 0; padding: 6px; list-style: none; max-height: 250px; overflow-y: auto;
+  border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px rgb(60 15 110 / .08), 0 18px 50px rgb(60 15 110 / .24);
+}
+.place li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 14px; font-size: 16px; cursor: pointer; }
+.place li svg { flex: none; color: var(--accent); }
+.place li:is(:hover, [aria-selected="true"]) { background: var(--soft); }
+.field-error { color: var(--error); font-size: 14px; font-weight: 500; }
+.alert { padding: 12px 16px; border-radius: 15px; background: #ffe9e6; color: #8c1d18; font-size: 15px; font-weight: 500; }

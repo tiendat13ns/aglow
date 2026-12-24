@@ -1,0 +1,54 @@
+{% extends "admin/base_site.html" %}
+{% load aglow_admin %}
+
+{% block bodyclass %}{{ block.super }} ag-home{% endblock %}
+
+{% block content %}
+{% overview as o %}
+<div class="tiles">
+  {% for tile in o.tiles %}
+  <a class="card tile" href="{{ tile.url }}">
+    <span>{{ tile.label }}</span><strong>{{ tile.total }}</strong>
+    <small>{% if tile.new %}+{{ tile.new }} trong 7 ngày qua{% else %}Không có mới trong 7 ngày qua{% endif %}</small>
+  </a>
+  {% endfor %}
+  <a class="card tile" href="{% url "admin:feed_invitecode_changelist" %}">
+    <span>Mã mời</span><strong>{{ o.invites_left }}</strong><small>chưa dùng</small>
+  </a>
+</div>
+
+<div class="panels">
+  <section class="card">
+    <h2>Ảnh mới đăng</h2>
+    {% if o.posts %}
+    <div class="photos">
+      {% for post, picture in o.posts %}
+      <a href="{% url "admin:feed_post_change" post.pk %}" title="{{ post.caption }}">{{ picture }}<span>{{ post.author }}</span></a>
+      {% endfor %}
+    </div>
+    {% else %}<p class="none">Chưa có ảnh nào.</p>{% endif %}
+  </section>
+
+  <div>
+    <section class="card">
+      <h2>Mã mời chưa dùng</h2>
+      <ul class="rows">
+        {% for invite, button in o.invites %}
+        <li><span><strong>{{ invite.code }}</strong><small>{{ invite.note|default:"Chưa ghi gửi cho ai" }}</small></span>{{ button }}</li>
+        {% empty %}<li class="none">Đã dùng hết. Tạo mã mới để mời thêm bạn.</li>
+        {% endfor %}
+      </ul>
+      <a class="ag-cta" href="{% url "admin:feed_invitecode_add" %}">Tạo mã mời</a>
+    </section>
+    <section class="card">
+      <h2>Người mới vào</h2>
+      <ul class="rows">
+        {% for member, name in o.users %}
+        <li><a href="{% url "admin:feed_user_change" member.pk %}">{{ name }}</a><small>{{ member.date_joined|date:"d/m/Y" }}</small></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block sidebar %}{% endblock %}
