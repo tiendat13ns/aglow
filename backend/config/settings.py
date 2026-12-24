@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "storages",
     "rest_framework",
 ]
 
@@ -38,6 +39,10 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+if not DEBUG:
+    # Django không tự trả CSS của trang quản trị khi tắt DEBUG, WhiteNoise làm việc đó
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 TEMPLATES = [
     {
@@ -91,8 +96,35 @@ FORMAT_MODULE_PATH = "config.formats"
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# Thư mục này đóng vai S3: originals/ giữ ảnh gốc, feed/ giữ ảnh đã thu nhỏ.
+# originals/ giữ ảnh gốc, feed/ giữ ảnh đã thu nhỏ, avatars/ giữ ảnh đại diện.
+# Có S3_BUCKET thì ảnh nằm trên S3, không có thì nằm trong thư mục media/ trên máy.
 MEDIA_ROOT = BASE_DIR / "media"
+S3_BUCKET = os.environ.get("S3_BUCKET", "")
+
+
+def s3_storage(bucket, region):
+    # Không khai báo access key: trên EC2, boto3 tự lấy khóa tạm từ IAM role
+    return {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": bucket,
+            "region_name": region,
+            # Ghi rõ region, nếu không link sẽ trỏ về địa chỉ chung và có thể bị chuyển hướng làm hỏng chữ ký
+            "endpoint_url": f"https://s3.{region}.amazonaws.com",
+            "addressing_style": "virtual",
+            "signature_version": "s3v4",
+            # Khóa tạm được đổi trước khi hết hạn khoảng 10 phút, nên link không sống lâu hơn thế
+            "querystring_expire": 600,
+        },
+    }
+
+
+STORAGES = {
+    "default": s3_storage(S3_BUCKET, os.environ["AWS_REGION"])
+    if S3_BUCKET
+    else {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 MAX_UPLOAD_PIXELS = 60_000_000

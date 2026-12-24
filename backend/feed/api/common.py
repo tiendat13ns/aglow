@@ -6,7 +6,7 @@ from django.conf import settings
 from django.core.files.storage import default_storage
 from django.db.models import Count, Exists, IntegerField, OuterRef, Subquery
 from django.db.models.functions import Coalesce
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponseRedirect
 from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import CursorPagination
 from rest_framework.response import Response
@@ -84,6 +84,12 @@ def read_image(request, make):
 
 
 def send_image(key):
+    """Gọi sau khi đã kiểm tra đăng nhập. S3: chuyển sang link tạm. Trên máy: trả thẳng file."""
+    if settings.S3_BUCKET:
+        response = HttpResponseRedirect(default_storage.url(key))
+        # Ngắn hơn hạn 10 phút của link, để trình duyệt không dùng lại link đã chết
+        response["Cache-Control"] = "private, max-age=300"
+        return response
     try:
         file = default_storage.open(key)
     except FileNotFoundError:

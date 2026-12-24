@@ -1,9 +1,12 @@
 import io
 from unittest import mock
 
+from django.conf import settings
 from django.core.management import CommandError, call_command
 from django.test import override_settings
 from PIL import Image
+
+from config.settings import s3_storage
 
 from ..models import Like, Post, User
 from .base import Base, photo, photo_with_gps, two_in_one
@@ -56,6 +59,20 @@ class PostTests(Base):
         url = self.upload().json()["image_url"]
         self.client.logout()
         self.assertEqual(self.client.get(url).status_code, 401)
+
+    def test_tren_s3_chi_nguoi_dang_nhap_nhan_duoc_link_tam(self):
+        post = self.post_by(self.dat, feed_key="feed/a.jpg", original_key="originals/a.jpg")
+        url = f"/api/posts/{post.pk}/image"
+        storages = {**settings.STORAGES, "default": s3_storage("kho-anh", "ap-southeast-1")}
+        key = {"AWS_ACCESS_KEY_ID": "test", "AWS_SECRET_ACCESS_KEY": "test"}
+        with mock.patch.dict("os.environ", key), override_settings(S3_BUCKET="kho-anh", STORAGES=storages):
+            link = self.client.get(url)
+            self.client.logout()
+            self.assertEqual(self.client.get(url).status_code, 401)
+        self.assertEqual(link.status_code, 302)
+        self.assertTrue(link["Location"].startswith("https://kho-anh.s3.ap-southeast-1.amazonaws.com/feed/a.jpg?"))
+        self.assertIn("X-Amz-Expires=600", link["Location"])
+        self.assertEqual(link["Cache-Control"], "private, max-age=300")
 
     def test_xoa_anh(self):
         post = self.upload().json()
